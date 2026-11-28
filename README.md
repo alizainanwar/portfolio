@@ -1,17 +1,52 @@
-# portfolio
+# Ali Zain Anwar — Personal Portfolio App
 
-A new Flutter project.
+A clean, single-page portfolio app for Ali Zain Anwar, Flutter Developer
+based in Lahore, Punjab, Pakistan.
 
-## Getting Started
+## Sections
 
-This project is a starting point for a Flutter application.
+- Hero — name, headline, location, Email / LinkedIn / GitHub links
+- About
+- Skills
+- Projects — with a filter (All / Client / University / Personal)
+- Experience — Freelance Flutter Developer, Self-Employed, Jan 2025 – Present
+- Education — BS Software Engineering, University of Gujrat (CGPA 3.09)
+- Certifications
+- Contact — email, GitHub, LinkedIn
 
-A few resources to get you started if this is your first Flutter project:
+## Projects shown
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. Bakery Business Management App (UK client)
+2. Hostel Mess Management System (Final Year Project)
+3. Income Tax Calculator
+4. Expense Tracker App — https://github.com/alizainanwar/flutter-expense-tracker
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Architecture
+
+- All screens are `StatelessWidget` only — no `StatefulWidget`.
+- State with **GetX**: `GetXController` + `Rx` values, `Obx` for UI updates,
+  dependency injection with `Get.put` / `Get.find`.
+- Reusable widgets live in `lib/widgets/` (`SectionTitle`, `SkillChip`,
+  `ProjectCard`, `CustomButton`, `InfoRow`) and are used everywhere
+  instead of duplicated UI code.
+- Code is kept easy, clean and minimal. The app works offline — Firebase
+  config files are kept in the repo but the portfolio does not initialise
+  Firebase.
+
+## Getting started
+
+```bash
+flutter pub get
+flutter run
+```
+
+## Tech
+
+- Flutter + Dart
+- `get` (GetX) for state management
+
+## Links
+
+- GitHub: https://github.com/alizainanwar
+- LinkedIn: https://www.linkedin.com/in/ali-zain-anwar-a47666346
+- Email: zain715741@gmail.com
