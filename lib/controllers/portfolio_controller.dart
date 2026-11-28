@@ -10,6 +10,7 @@ class PortfolioController extends GetxController {
       'Flutter Developer | Building Clean, Scalable Mobile Apps for Android & iOS';
   final String location = 'Lahore, Punjab, Pakistan';
   final String email = 'zain715741@gmail.com';
+  final String phone = '03451314782';
   final String github = 'https://github.com/alizainanwar';
   final String linkedin =
       'https://www.linkedin.com/in/ali-zain-anwar-a47666346';

@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../controllers/portfolio_controller.dart';
@@ -7,20 +8,80 @@ import '../widgets/custom_button.dart';
 import '../widgets/info_row.dart';
 import '../widgets/project_card.dart';
 
-class PortfolioScreen extends StatelessWidget {
+class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
 
+  @override
+  State<PortfolioScreen> createState() => _PortfolioScreenState();
+}
+
+class _PortfolioScreenState extends State<PortfolioScreen> {
   static const bg = Color(0xFF080A0A);
   static const panel = Color(0xFF101414);
   static const neon = Color(0xFFB6FF00);
   static const muted = Color(0xFF9AA5A0);
 
-  /// Opens a link in the browser / mail app instead of just showing it.
+  final _scrollController = ScrollController();
+  final _aboutKey = GlobalKey();
+  final _skillsKey = GlobalKey();
+  final _projectsKey = GlobalKey();
+  final _experienceKey = GlobalKey();
+  final _contactKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// Smoothly scrolls to a section when its AppBar link is tapped.
+  void _scrollTo(GlobalKey key) {
+    final context = key.currentContext;
+    if (context == null) return;
+    Scrollable.ensureVisible(
+      context,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeInOut,
+      alignment: 0.05,
+    );
+  }
+
+  /// AppBar navigation items: label + section to scroll to.
+  List<(String, GlobalKey)> get _navItems => [
+        ('About', _aboutKey),
+        ('Skills', _skillsKey),
+        ('Projects', _projectsKey),
+        ('Experience', _experienceKey),
+        ('Contact', _contactKey),
+      ];
+
+  Widget _navButton(String label, GlobalKey key) {
+    return TextButton(
+      onPressed: () => _scrollTo(key),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: muted,
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  /// Opens a link in the browser / dialer instead of just showing it.
   static Future<void> _open(String url) async {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       Get.snackbar('Could not open', url);
     }
+  }
+
+  /// Copies text (e.g. the email address) instead of opening a mail app,
+  /// because mailto: does not open on the user's phone.
+  static Future<void> _copy(String text, String label) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    Get.snackbar('$label copy ho gaya', text);
   }
 
   @override
@@ -43,6 +104,25 @@ class PortfolioScreen extends StatelessWidget {
           ),
         ),
         actions: [
+          if (!compact)
+            ..._navItems.map((item) => _navButton(item.$1, item.$2)),
+          if (compact)
+            PopupMenuButton<GlobalKey>(
+              icon: const Icon(Icons.menu, color: neon),
+              color: panel,
+              onSelected: _scrollTo,
+              itemBuilder: (context) => _navItems
+                  .map(
+                    (item) => PopupMenuItem<GlobalKey>(
+                      value: item.$2,
+                      child: Text(
+                        item.$1,
+                        style: const TextStyle(color: white),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: 18),
             child: _status(),
@@ -50,6 +130,7 @@ class PortfolioScreen extends StatelessWidget {
         ],
       ),
       body: SingleChildScrollView(
+        controller: _scrollController,
         physics: const BouncingScrollPhysics(),
         child: Center(
           child: ConstrainedBox(
@@ -107,9 +188,14 @@ class PortfolioScreen extends StatelessWidget {
                           runSpacing: 10,
                           children: [
                             CustomButton(
+                              label: 'Phone',
+                              icon: Icons.phone_outlined,
+                              onPressed: () => _open('tel:${c.phone}'),
+                            ),
+                            CustomButton(
                               label: 'Email',
                               icon: Icons.mail_outline,
-                              onPressed: () => _open('mailto:${c.email}'),
+                              onPressed: () => _copy(c.email, 'Email'),
                             ),
                             CustomButton(
                               label: 'LinkedIn',
@@ -130,7 +216,10 @@ class PortfolioScreen extends StatelessWidget {
                   const SizedBox(height: 45),
 
                   // ABOUT
-                  _label('02 / ABOUT'),
+                  KeyedSubtree(
+                    key: _aboutKey,
+                    child: _label('02 / ABOUT'),
+                  ),
                   const SizedBox(height: 15),
 
                   _panel(
@@ -147,7 +236,10 @@ class PortfolioScreen extends StatelessWidget {
                   const SizedBox(height: 45),
 
                   // SKILLS
-                  _label('03 / TECH STACK'),
+                  KeyedSubtree(
+                    key: _skillsKey,
+                    child: _label('03 / TECH STACK'),
+                  ),
                   const SizedBox(height: 15),
 
                   _panel(
@@ -163,7 +255,10 @@ class PortfolioScreen extends StatelessWidget {
                   const SizedBox(height: 45),
 
                   // PROJECTS
-                  _label('04 / PROJECT ARCHIVE'),
+                  KeyedSubtree(
+                    key: _projectsKey,
+                    child: _label('04 / PROJECT ARCHIVE'),
+                  ),
                   const SizedBox(height: 15),
 
                   Obx(
@@ -214,7 +309,10 @@ class PortfolioScreen extends StatelessWidget {
                   const SizedBox(height: 45),
 
                   // EXPERIENCE
-                  _label('05 / EXPERIENCE'),
+                  KeyedSubtree(
+                    key: _experienceKey,
+                    child: _label('05 / EXPERIENCE'),
+                  ),
                   const SizedBox(height: 15),
 
                   _timeline(
@@ -284,6 +382,7 @@ class PortfolioScreen extends StatelessWidget {
 
                   // CONTACT
                   Container(
+                    key: _contactKey,
                     width: double.infinity,
                     padding: EdgeInsets.all(compact ? 22 : 35),
                     decoration: BoxDecoration(
@@ -324,10 +423,17 @@ class PortfolioScreen extends StatelessWidget {
                         const SizedBox(height: 25),
 
                         InfoRow(
+                          icon: Icons.phone_outlined,
+                          label: 'Phone',
+                          value: c.phone,
+                          onTap: () => _open('tel:${c.phone}'),
+                        ),
+                        const SizedBox(height: 12),
+                        InfoRow(
                           icon: Icons.mail_outline,
                           label: 'Email',
                           value: c.email,
-                          onTap: () => _open('mailto:${c.email}'),
+                          onTap: () => _copy(c.email, 'Email'),
                         ),
                         const SizedBox(height: 12),
                         InfoRow(
