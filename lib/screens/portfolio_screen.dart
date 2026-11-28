@@ -130,10 +130,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   )
                   .toList(),
             ),
-          Padding(
-            padding: const EdgeInsets.only(right: 18),
-            child: _status(),
-          ),
+          const SizedBox(width: 18),
         ],
       ),
       body: SingleChildScrollView(
@@ -568,36 +565,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           height: 190,
           fit: BoxFit.cover,
         ),
-      ),
-    );
-  }
-
-  Widget _status() {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 7,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: neon.withOpacity(.35)),
-        color: neon.withOpacity(.06),
-      ),
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.circle, color: neon, size: 7),
-          SizedBox(width: 7),
-          Text(
-            'ONLINE',
-            style: TextStyle(
-              color: neon,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 1,
-            ),
-          ),
-        ],
       ),
     );
   }
