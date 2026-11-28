@@ -94,13 +94,20 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       appBar: AppBar(
         backgroundColor: bg,
         elevation: 0,
-        title: const Text(
-          'AZ. / PORTFOLIO',
-          style: TextStyle(
-            color: neon,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2,
-            fontSize: 14,
+        title: InkWell(
+          onTap: () => _scrollController.animateTo(
+            0,
+            duration: const Duration(milliseconds: 600),
+            curve: Curves.easeInOut,
+          ),
+          child: const Text(
+            'AZ. / PORTFOLIO',
+            style: TextStyle(
+              color: neon,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 2,
+              fontSize: 14,
+            ),
           ),
         ),
         actions: [
