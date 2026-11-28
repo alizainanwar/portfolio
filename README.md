@@ -12,7 +12,7 @@ based in Lahore, Punjab, Pakistan.
 - Experience — Freelance Flutter Developer, Self-Employed, Jan 2025 – Present
 - Education — BS Software Engineering, University of Gujrat (CGPA 3.09)
 - Certifications
-- Contact — email, GitHub, LinkedIn
+- Contact — phone, email, GitHub, LinkedIn
 
 ## Projects shown
 
@@ -52,3 +52,4 @@ flutter run
 - GitHub: https://github.com/alizainanwar
 - LinkedIn: https://www.linkedin.com/in/ali-zain-anwar-a47666346
 - Email: zain715741@gmail.com
+- Phone: 03451314782

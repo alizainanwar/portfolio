@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../controllers/portfolio_controller.dart';
@@ -15,12 +16,19 @@ class PortfolioScreen extends StatelessWidget {
   static const neon = Color(0xFFB6FF00);
   static const muted = Color(0xFF9AA5A0);
 
-  /// Opens a link in the browser / mail app instead of just showing it.
+  /// Opens a link in the browser / dialer instead of just showing it.
   static Future<void> _open(String url) async {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       Get.snackbar('Could not open', url);
     }
+  }
+
+  /// Copies text (e.g. the email address) instead of opening a mail app,
+  /// because mailto: does not open on the user's phone.
+  static Future<void> _copy(String text, String label) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    Get.snackbar('$label copy ho gaya', text);
   }
 
   @override
@@ -107,9 +115,14 @@ class PortfolioScreen extends StatelessWidget {
                           runSpacing: 10,
                           children: [
                             CustomButton(
+                              label: 'Phone',
+                              icon: Icons.phone_outlined,
+                              onPressed: () => _open('tel:${c.phone}'),
+                            ),
+                            CustomButton(
                               label: 'Email',
                               icon: Icons.mail_outline,
-                              onPressed: () => _open('mailto:${c.email}'),
+                              onPressed: () => _copy(c.email, 'Email'),
                             ),
                             CustomButton(
                               label: 'LinkedIn',
@@ -324,10 +337,17 @@ class PortfolioScreen extends StatelessWidget {
                         const SizedBox(height: 25),
 
                         InfoRow(
+                          icon: Icons.phone_outlined,
+                          label: 'Phone',
+                          value: c.phone,
+                          onTap: () => _open('tel:${c.phone}'),
+                        ),
+                        const SizedBox(height: 12),
+                        InfoRow(
                           icon: Icons.mail_outline,
                           label: 'Email',
                           value: c.email,
-                          onTap: () => _open('mailto:${c.email}'),
+                          onTap: () => _copy(c.email, 'Email'),
                         ),
                         const SizedBox(height: 12),
                         InfoRow(
