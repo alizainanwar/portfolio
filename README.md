@@ -16,10 +16,11 @@ based in Lahore, Punjab, Pakistan.
 
 ## Projects shown
 
-1. Bakery Business Management App (UK client)
-2. Hostel Mess Management System (Final Year Project)
+1. Bakery Business Management App (UK client) — https://github.com/alizainanwar/bakery
+2. Hostel Mess Management System (Final Year Project) — https://github.com/alizainanwar/mess_management_system
 3. Income Tax Calculator
 4. Expense Tracker App — https://github.com/alizainanwar/flutter-expense-tracker
+5. Personal Portfolio App — https://portfolio-667c2.web.app
 
 ## Architecture
 

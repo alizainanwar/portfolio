@@ -47,6 +47,7 @@ class PortfolioController extends GetxController {
           'and PDF invoices. Offline-first, works on Android, iOS and Web.',
       techs: ['Flutter', 'Firebase', 'Firestore', 'SQLite'],
       type: 'Client',
+      link: 'https://github.com/alizainanwar/bakery',
     ),
     Project(
       title: 'Hostel Mess Management System',
@@ -55,6 +56,7 @@ class PortfolioController extends GetxController {
           'Manager and Staff, with Firebase backend.',
       techs: ['Flutter', 'Firebase'],
       type: 'University',
+      link: 'https://github.com/alizainanwar/mess_management_system',
     ),
     Project(
       title: 'Income Tax Calculator',
@@ -71,6 +73,15 @@ class PortfolioController extends GetxController {
       techs: ['Flutter', 'GetX', 'GetStorage'],
       type: 'Personal',
       link: 'https://github.com/alizainanwar/flutter-expense-tracker',
+    ),
+    Project(
+      title: 'Personal Portfolio App',
+      description:
+          'This portfolio itself: a single-page Flutter app with GetX, '
+          'Stateless screens and custom widgets, live on Firebase Hosting.',
+      techs: ['Flutter', 'GetX', 'Firebase Hosting'],
+      type: 'Personal',
+      link: 'https://portfolio-667c2.web.app',
     ),
   ];
 
