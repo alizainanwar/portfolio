@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../controllers/portfolio_controller.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/info_row.dart';
@@ -13,6 +14,14 @@ class PortfolioScreen extends StatelessWidget {
   static const panel = Color(0xFF101414);
   static const neon = Color(0xFFB6FF00);
   static const muted = Color(0xFF9AA5A0);
+
+  /// Opens a link in the browser / mail app instead of just showing it.
+  static Future<void> _open(String url) async {
+    final uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      Get.snackbar('Could not open', url);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -100,20 +109,17 @@ class PortfolioScreen extends StatelessWidget {
                             CustomButton(
                               label: 'Email',
                               icon: Icons.mail_outline,
-                              onPressed: () =>
-                                  Get.snackbar('Email', c.email),
+                              onPressed: () => _open('mailto:${c.email}'),
                             ),
                             CustomButton(
                               label: 'LinkedIn',
                               icon: Icons.work_outline,
-                              onPressed: () =>
-                                  Get.snackbar('LinkedIn', c.linkedin),
+                              onPressed: () => _open(c.linkedin),
                             ),
                             CustomButton(
                               label: 'GitHub',
                               icon: Icons.code,
-                              onPressed: () =>
-                                  Get.snackbar('GitHub', c.github),
+                              onPressed: () => _open(c.github),
                             ),
                           ],
                         ),
@@ -321,18 +327,21 @@ class PortfolioScreen extends StatelessWidget {
                           icon: Icons.mail_outline,
                           label: 'Email',
                           value: c.email,
+                          onTap: () => _open('mailto:${c.email}'),
                         ),
                         const SizedBox(height: 12),
                         InfoRow(
                           icon: Icons.code,
                           label: 'GitHub',
                           value: c.github,
+                          onTap: () => _open(c.github),
                         ),
                         const SizedBox(height: 12),
                         InfoRow(
                           icon: Icons.work_outline,
                           label: 'LinkedIn',
                           value: c.linkedin,
+                          onTap: () => _open(c.linkedin),
                         ),
                       ],
                     ),

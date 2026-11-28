@@ -9,11 +9,15 @@ class InfoRow extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
   final String value;
+
+  /// When set, the whole row is tappable (e.g. open a link).
+  final VoidCallback? onTap;
 
   static const neon = Color(0xFFB6FF00);
   static const muted = Color(0xFF9AA5A0);
@@ -21,7 +25,7 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,6 +46,12 @@ class InfoRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return row;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: row,
     );
   }
 }
