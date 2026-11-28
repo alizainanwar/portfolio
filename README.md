@@ -5,7 +5,7 @@ based in Lahore, Punjab, Pakistan.
 
 ## Sections
 
-- Hero — name, headline, location, Email / LinkedIn / GitHub links
+- Hero — profile photo, name, headline, location, Email / LinkedIn / GitHub links
 - About
 - Skills
 - Projects — with a filter (All / Client / University / Personal)
@@ -32,6 +32,7 @@ based in Lahore, Punjab, Pakistan.
 - Code is kept easy, clean and minimal. The app works offline — Firebase
   config files are kept in the repo but the portfolio does not initialise
   Firebase.
+- Profile photo is `assets/images/profile.jpg`, shown in the Hero.
 
 ## Getting started
 

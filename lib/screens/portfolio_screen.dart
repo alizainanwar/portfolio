@@ -438,34 +438,14 @@ class PortfolioScreen extends StatelessWidget {
           ),
         ],
       ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          const Icon(
-            Icons.memory,
-            color: neon,
-            size: 125,
-          ),
-          Container(
-            width: 100,
-            height: 100,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: neon, width: 2),
-              color: bg,
-            ),
-            child: const Center(
-              child: Text(
-                'AZ',
-                style: TextStyle(
-                  color: neon,
-                  fontSize: 30,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-          ),
-        ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Image.asset(
+          'assets/images/profile.jpg',
+          width: 170,
+          height: 190,
+          fit: BoxFit.cover,
+        ),
       ),
     );
   }
