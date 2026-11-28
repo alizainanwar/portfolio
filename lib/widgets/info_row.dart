@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Reusable icon + label + value row (contact, experience, education).
+/// Dark theme like the rest of the portfolio: neon icon, muted label,
+/// white value — otherwise the value is dark-on-dark and unreadable.
 class InfoRow extends StatelessWidget {
   const InfoRow({
     super.key,
@@ -13,6 +15,10 @@ class InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
+  static const neon = Color(0xFFB6FF00);
+  static const muted = Color(0xFF9AA5A0);
+  static const white = Color(0xFFF2F5F2);
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -20,14 +26,17 @@ class InfoRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 20, color: Colors.teal),
+          Icon(icon, size: 20, color: neon),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: const TextStyle(color: Colors.grey)),
-                Text(value, style: const TextStyle(fontSize: 15)),
+                Text(label, style: const TextStyle(color: muted)),
+                Text(
+                  value,
+                  style: const TextStyle(fontSize: 15, color: white),
+                ),
               ],
             ),
           ),
