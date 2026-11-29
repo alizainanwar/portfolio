@@ -124,6 +124,20 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
+  /// Small neon-outlined icon button for the footer socials.
+  Widget _footerIconButton(IconData icon, String url) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: neon.withOpacity(.35)),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: IconButton(
+        onPressed: () => _open(url),
+        icon: Icon(icon, color: neon, size: 20),
+      ),
+    );
+  }
+
   /// Opens a link in the browser / dialer instead of just showing it.
   static Future<void> _open(String url) async {
     final uri = Uri.parse(url);
@@ -377,12 +391,31 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   const SizedBox(height: 15),
 
                   _panel(
-                    child: Wrap(
-                      spacing: 10,
-                      runSpacing: 12,
-                      children: c.skills.map((s) {
-                        return _techChip(s);
-                      }).toList(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (var i = 0; i < c.skillGroups.length; i++) ...[
+                          Text(
+                            c.skillGroups[i].$1,
+                            style: const TextStyle(
+                              color: neon,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 12,
+                            children: c.skillGroups[i].$2.map((s) {
+                              return _techChip(s);
+                            }).toList(),
+                          ),
+                          if (i < c.skillGroups.length - 1)
+                            const SizedBox(height: 20),
+                        ],
+                      ],
                     ),
                   ),
                       ],
@@ -523,40 +556,53 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                         _label('06 / CERTIFICATIONS'),
                   const SizedBox(height: 15),
 
-                  _panel(
-                    child: Column(
-                      children: c.certifications.map((cert) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                '[✓]',
-                                style: TextStyle(
-                                  color: neon,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final wide = constraints.maxWidth >= 650;
+                      final cardWidth = wide
+                          ? (constraints.maxWidth - 12) / 2
+                          : constraints.maxWidth;
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: c.certifications.map((cert) {
+                          return SizedBox(
+                            width: cardWidth,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 14,
                               ),
-                              const SizedBox(width: 15),
-                              Expanded(
-                                child: Text(
-                                  cert,
-                                  style: const TextStyle(
-                                    color: white,
-                                    fontSize: 14,
-                                    height: 1.5,
+                              decoration: BoxDecoration(
+                                color: panel,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: Colors.white10),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.verified,
+                                    color: neon,
+                                    size: 20,
                                   ),
-                                ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      cert,
+                                      style: const TextStyle(
+                                        color: white,
+                                        fontSize: 14,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
                   ),
                       ],
                     ),
@@ -641,16 +687,37 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
                   const SizedBox(height: 30),
 
-                  const Center(
-                    child: Text(
-                      '© AZ / DEVELOPED WITH PRECISION',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.white30,
-                        fontSize: 10,
-                        letterSpacing: 2,
+                  Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _footerIconButton(Icons.work_outline, c.linkedin),
+                          const SizedBox(width: 12),
+                          _footerIconButton(Icons.code, c.github),
+                        ],
                       ),
-                    ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        '© 2026 Ali Zain Anwar',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white30,
+                          fontSize: 11,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'BUILT WITH FLUTTER',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white30,
+                          fontSize: 10,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                    ],
                   ),
 
                   const SizedBox(height: 20),

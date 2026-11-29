@@ -23,20 +23,17 @@ class PortfolioController extends GetxController {
       'the Character Building Society at the University of Gujrat, rising '
       'from General Member to President.';
 
-  // Skills
-  final List<String> skills = [
-    'Flutter',
-    'Dart',
-    'Firebase',
-    'Cloud Firestore',
-    'SQLite',
-    'REST API',
-    'JWT Auth',
-    'Java',
-    'Python',
-    'C++',
-    'HTML / CSS / JS',
-    'Git / GitHub',
+  // Skills, grouped for the Tech Stack section.
+  final List<(String, List<String>)> skillGroups = [
+    ('Flutter & Dart', ['Flutter', 'Dart']),
+    (
+      'Backend & Data',
+      ['Firebase', 'Cloud Firestore', 'SQLite', 'REST API', 'JWT Auth'],
+    ),
+    (
+      'Languages & Tools',
+      ['Java', 'Python', 'C++', 'HTML / CSS / JS', 'Git / GitHub'],
+    ),
   ];
 
   // Projects

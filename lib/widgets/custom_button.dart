@@ -19,6 +19,10 @@ class CustomButton extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icon, size: 18),
       label: Text(label),
+      style: FilledButton.styleFrom(
+        backgroundColor: const Color(0xFFB6FF00),
+        foregroundColor: const Color(0xFF080A0A),
+      ),
     );
   }
 }
