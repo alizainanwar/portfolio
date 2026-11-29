@@ -26,4 +26,22 @@ void main() {
     expect(find.text('Expense Tracker App'), findsOneWidget);
     expect(find.text('Personal Portfolio App'), findsOneWidget);
   });
+
+  testWidgets('certification cards show a verified badge each',
+      (tester) async {
+    Get.put(PortfolioController());
+    await tester.pumpWidget(
+      const GetMaterialApp(home: PortfolioScreen()),
+    );
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 800));
+
+    await tester.scrollUntilVisible(
+      find.text('IBM Flutter & Dart (Coursera)'),
+      600,
+    );
+    await tester.pump(const Duration(milliseconds: 800));
+
+    expect(find.byIcon(Icons.verified), findsNWidgets(5));
+  });
 }
