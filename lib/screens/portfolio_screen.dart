@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../controllers/portfolio_controller.dart';
+import '../widgets/animated_background.dart';
 import '../widgets/custom_button.dart';
 import '../widgets/info_row.dart';
 import '../widgets/project_card.dart';
+import '../widgets/reveal.dart';
 
 class PortfolioScreen extends StatefulWidget {
   const PortfolioScreen({super.key});
@@ -28,8 +30,32 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   final _experienceKey = GlobalKey();
   final _contactKey = GlobalKey();
 
+  double _progress = 0;
+  bool _showBackToTop = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  /// Tracks scroll progress (top bar) and the back-to-top button.
+  void _onScroll() {
+    final max = _scrollController.position.maxScrollExtent;
+    final offset = _scrollController.position.pixels;
+    final progress = max <= 0 ? 0.0 : (offset / max).clamp(0.0, 1.0);
+    final showTop = offset > 600;
+    if (progress != _progress || showTop != _showBackToTop) {
+      setState(() {
+        _progress = progress;
+        _showBackToTop = showTop;
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
@@ -64,6 +90,22 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           color: muted,
           fontSize: 13,
           fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+
+  /// Thin neon scroll-progress bar under the AppBar.
+  Widget _progressBar() {
+    return Container(
+      height: 3,
+      color: Colors.white10,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          width: MediaQuery.of(context).size.width * _progress,
+          height: 3,
+          color: neon,
         ),
       ),
     );
@@ -133,10 +175,28 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           const SizedBox(width: 18),
         ],
       ),
-      body: SingleChildScrollView(
-        controller: _scrollController,
-        physics: const BouncingScrollPhysics(),
-        child: Center(
+      floatingActionButton: _showBackToTop
+          ? FloatingActionButton(
+              onPressed: () => _scrollController.animateTo(
+                0,
+                duration: const Duration(milliseconds: 600),
+                curve: Curves.easeInOut,
+              ),
+              backgroundColor: neon,
+              child: const Icon(Icons.arrow_upward, color: bg),
+            )
+          : null,
+      body: Stack(
+        children: [
+          const AnimatedBackground(),
+          Column(
+            children: [
+              _progressBar(),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  physics: const BouncingScrollPhysics(),
+                  child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1000),
             child: Padding(
@@ -145,7 +205,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // HERO
-                  Container(
+                  Reveal(
+                    child: Container(
                     padding: EdgeInsets.all(compact ? 22 : 38),
                     decoration: BoxDecoration(
                       color: panel,
@@ -163,6 +224,46 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: neon.withOpacity(.08),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: neon.withOpacity(.35),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: const BoxDecoration(
+                                      color: neon,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    'Available for Flutter roles',
+                                    style: TextStyle(
+                                      color: neon,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
                         _label('01 / INTRODUCTION'),
                         const SizedBox(height: 25),
 
@@ -213,14 +314,23 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                             ),
                           ],
                         ),
+
+                        const SizedBox(height: 28),
+
+                        _stats(c),
                       ],
                     ),
+                  ),
                   ),
 
                   const SizedBox(height: 45),
 
                   // ABOUT
-                  KeyedSubtree(
+                  Reveal(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        KeyedSubtree(
                     key: _aboutKey,
                     child: _label('02 / ABOUT'),
                   ),
@@ -236,11 +346,18 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       ),
                     ),
                   ),
+                      ],
+                    ),
+                  ),
 
                   const SizedBox(height: 45),
 
                   // SKILLS
-                  KeyedSubtree(
+                  Reveal(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        KeyedSubtree(
                     key: _skillsKey,
                     child: _label('03 / TECH STACK'),
                   ),
@@ -255,11 +372,18 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       }).toList(),
                     ),
                   ),
+                      ],
+                    ),
+                  ),
 
                   const SizedBox(height: 45),
 
                   // PROJECTS
-                  KeyedSubtree(
+                  Reveal(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        KeyedSubtree(
                     key: _projectsKey,
                     child: _label('04 / PROJECT ARCHIVE'),
                   ),
@@ -296,24 +420,39 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   const SizedBox(height: 18),
 
                   Obx(
-                    () => Column(
-                      children: c.filteredProjects
-                          .map(
-                            (p) => Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: 15,
-                              ),
-                              child: ProjectCard(p),
-                            ),
-                          )
-                          .toList(),
+                    () => LayoutBuilder(
+                      builder: (context, constraints) {
+                        final wide = constraints.maxWidth >= 650;
+                        final cardWidth = wide
+                            ? (constraints.maxWidth - 15) / 2
+                            : constraints.maxWidth;
+                        return Wrap(
+                          spacing: 15,
+                          runSpacing: 15,
+                          children: c.filteredProjects
+                              .map(
+                                (p) => SizedBox(
+                                  width: cardWidth,
+                                  child: ProjectCard(p),
+                                ),
+                              )
+                              .toList(),
+                        );
+                      },
+                    ),
+                  ),
+                      ],
                     ),
                   ),
 
                   const SizedBox(height: 45),
 
                   // EXPERIENCE
-                  KeyedSubtree(
+                  Reveal(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        KeyedSubtree(
                     key: _experienceKey,
                     child: _label('05 / EXPERIENCE'),
                   ),
@@ -326,11 +465,18 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     detail:
                         '${c.experiencePeriod}\n${c.experiencePlace}',
                   ),
+                      ],
+                    ),
+                  ),
 
                   const SizedBox(height: 45),
 
                   // EDUCATION
-                  _label('06 / EDUCATION'),
+                  Reveal(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('06 / EDUCATION'),
                   const SizedBox(height: 15),
 
                   _timeline(
@@ -339,11 +485,18 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     subtitle: c.education,
                     detail: 'Academic background',
                   ),
+                      ],
+                    ),
+                  ),
 
                   const SizedBox(height: 45),
 
                   // CERTIFICATIONS
-                  _label('07 / CERTIFICATIONS'),
+                  Reveal(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _label('07 / CERTIFICATIONS'),
                   const SizedBox(height: 15),
 
                   _panel(
@@ -381,11 +534,15 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       }).toList(),
                     ),
                   ),
+                      ],
+                    ),
+                  ),
 
                   const SizedBox(height: 45),
 
                   // CONTACT
-                  Container(
+                  Reveal(
+                    child: Container(
                     key: _contactKey,
                     width: double.infinity,
                     padding: EdgeInsets.all(compact ? 22 : 35),
@@ -456,6 +613,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       ],
                     ),
                   ),
+                  ),
 
                   const SizedBox(height: 30),
 
@@ -477,6 +635,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             ),
           ),
         ),
+              ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -589,6 +752,42 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Hero stats: years of experience, projects built, tax clients.
+  Widget _stats(PortfolioController c) {
+    final stats = [
+      ('1+', 'Years Experience'),
+      ('${c.projects.length}', 'Projects Built'),
+      ('50+', 'Tax Clients'),
+    ];
+    return Wrap(
+      spacing: 36,
+      runSpacing: 16,
+      children: stats.map((s) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              s.$1,
+              style: const TextStyle(
+                color: neon,
+                fontSize: 26,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              s.$2,
+              style: const TextStyle(
+                color: muted,
+                fontSize: 12,
+              ),
+            ),
+          ],
+        );
+      }).toList(),
     );
   }
 
