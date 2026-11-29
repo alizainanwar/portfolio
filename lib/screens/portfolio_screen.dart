@@ -342,9 +342,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                           ],
                         ),
 
-                        const SizedBox(height: 28),
-
-                        _stats(c),
                       ],
                     ),
                   ),
@@ -855,36 +852,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
-  /// Hero stats: years of experience, projects built, tax clients.
-  /// Numbers count up once when the page loads.
-  Widget _stats(PortfolioController c) {
-    final stats = [
-      (1, '+', 'Years Experience'),
-      (c.projects.length, '', 'Projects Built'),
-      (50, '+', 'Tax Clients'),
-    ];
-    return Wrap(
-      spacing: 36,
-      runSpacing: 16,
-      children: stats.map((s) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _CountUp(target: s.$1, suffix: s.$2),
-            const SizedBox(height: 4),
-            Text(
-              s.$3,
-              style: const TextStyle(
-                color: muted,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        );
-      }).toList(),
-    );
-  }
-
   Widget _techChip(String text) {
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -1025,29 +992,3 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   static const white = Color(0xFFF2F5F2);
 }
 
-/// Counts a number up from 0 once when first built.
-class _CountUp extends StatelessWidget {
-  const _CountUp({required this.target, required this.suffix});
-
-  final int target;
-  final String suffix;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween<double>(begin: 0, end: target.toDouble()),
-      duration: const Duration(milliseconds: 1200),
-      curve: Curves.easeOut,
-      builder: (context, value, child) {
-        return Text(
-          '${value.toInt()}$suffix',
-          style: const TextStyle(
-            color: Color(0xFFB6FF00),
-            fontSize: 26,
-            fontWeight: FontWeight.w900,
-          ),
-        );
-      },
-    );
-  }
-}
