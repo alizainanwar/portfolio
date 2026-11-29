@@ -420,26 +420,33 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   const SizedBox(height: 18),
 
                   Obx(
-                    () => LayoutBuilder(
-                      builder: (context, constraints) {
-                        final wide = constraints.maxWidth >= 650;
-                        final cardWidth = wide
-                            ? (constraints.maxWidth - 15) / 2
-                            : constraints.maxWidth;
-                        return Wrap(
-                          spacing: 15,
-                          runSpacing: 15,
-                          children: c.filteredProjects
-                              .map(
-                                (p) => SizedBox(
-                                  width: cardWidth,
-                                  child: ProjectCard(p),
-                                ),
-                              )
-                              .toList(),
-                        );
-                      },
-                    ),
+                    () {
+                      // Read the observable here, inside Obx's tracking:
+                      // LayoutBuilder's builder runs later (during layout),
+                      // so reading filteredProjects there leaves Obx with
+                      // nothing to track and GetX throws.
+                      final projects = c.filteredProjects;
+                      return LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide = constraints.maxWidth >= 650;
+                          final cardWidth = wide
+                              ? (constraints.maxWidth - 15) / 2
+                              : constraints.maxWidth;
+                          return Wrap(
+                            spacing: 15,
+                            runSpacing: 15,
+                            children: projects
+                                .map(
+                                  (p) => SizedBox(
+                                    width: cardWidth,
+                                    child: ProjectCard(p),
+                                  ),
+                                )
+                                .toList(),
+                          );
+                        },
+                      );
+                    },
                   ),
                       ],
                     ),
