@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/project.dart';
 import 'skill_chip.dart';
@@ -23,6 +24,10 @@ class _ProjectCardState extends State<ProjectCard> {
   static const white = Color(0xFFF2F5F2);
 
   bool _hover = false;
+
+  static Future<void> _openLink(String url) async {
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,18 +99,30 @@ class _ProjectCardState extends State<ProjectCard> {
               style: const TextStyle(color: muted, fontSize: 14, height: 1.6),
             ),
             if (project.link != null) ...[
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const Icon(Icons.link, color: neon, size: 16),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      project.link!,
-                      style: const TextStyle(color: neon, fontSize: 13),
+              const SizedBox(height: 14),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => _openLink(project.link!),
+                  icon: Icon(
+                    project.link!.contains('github.com')
+                        ? Icons.code
+                        : Icons.open_in_new,
+                    size: 16,
+                  ),
+                  label: Text(
+                    project.link!.contains('github.com')
+                        ? 'View on GitHub'
+                        : 'View Live',
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: neon,
+                    side: BorderSide(color: neon.withOpacity(.4)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                ],
+                ),
               ),
             ],
             const SizedBox(height: 12),

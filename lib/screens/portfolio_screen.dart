@@ -32,6 +32,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   double _progress = 0;
   bool _showBackToTop = false;
+  String? _activeSection;
 
   @override
   void initState() {
@@ -39,16 +40,27 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     _scrollController.addListener(_onScroll);
   }
 
-  /// Tracks scroll progress (top bar) and the back-to-top button.
+  /// Tracks scroll progress (top bar), the back-to-top button,
+  /// and the active section for the AppBar (scroll-spy).
   void _onScroll() {
     final max = _scrollController.position.maxScrollExtent;
     final offset = _scrollController.position.pixels;
     final progress = max <= 0 ? 0.0 : (offset / max).clamp(0.0, 1.0);
     final showTop = offset > 600;
-    if (progress != _progress || showTop != _showBackToTop) {
+    String? active;
+    for (final item in _navItems) {
+      final box =
+          item.$2.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) continue;
+      if (box.localToGlobal(Offset.zero).dy <= 140) active = item.$1;
+    }
+    if (progress != _progress ||
+        showTop != _showBackToTop ||
+        active != _activeSection) {
       setState(() {
         _progress = progress;
         _showBackToTop = showTop;
+        _activeSection = active;
       });
     }
   }
@@ -82,12 +94,13 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       ];
 
   Widget _navButton(String label, GlobalKey key) {
+    final active = _activeSection == label;
     return TextButton(
       onPressed: () => _scrollTo(key),
       child: Text(
         label,
-        style: const TextStyle(
-          color: muted,
+        style: TextStyle(
+          color: active ? neon : muted,
           fontSize: 13,
           fontWeight: FontWeight.bold,
         ),
@@ -454,7 +467,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
                   const SizedBox(height: 45),
 
-                  // EXPERIENCE
+                  // EXPERIENCE — journey timeline
                   Reveal(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,32 +478,36 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                   ),
                   const SizedBox(height: 15),
 
-                  _timeline(
-                    icon: Icons.work_outline,
-                    title: c.experienceRole,
-                    subtitle: c.experienceOrg,
-                    detail:
-                        '${c.experiencePeriod}\n${c.experiencePlace}',
-                  ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 45),
-
-                  // EDUCATION
-                  Reveal(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _label('06 / EDUCATION'),
-                  const SizedBox(height: 15),
-
-                  _timeline(
-                    icon: Icons.school_outlined,
-                    title: 'Education',
-                    subtitle: c.education,
-                    detail: 'Academic background',
+                  Stack(
+                    children: [
+                      Positioned(
+                        left: 7,
+                        top: 12,
+                        bottom: 12,
+                        child: Container(
+                          width: 2,
+                          color: neon.withOpacity(.25),
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          _timelineEntry(
+                            icon: Icons.work_outline,
+                            title: c.experienceRole,
+                            subtitle: c.experienceOrg,
+                            detail:
+                                '${c.experiencePeriod}\n${c.experiencePlace}',
+                          ),
+                          const SizedBox(height: 16),
+                          _timelineEntry(
+                            icon: Icons.school_outlined,
+                            title: 'Education',
+                            subtitle: c.education,
+                            detail: 'Academic background',
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                       ],
                     ),
@@ -503,7 +520,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _label('07 / CERTIFICATIONS'),
+                        _label('06 / CERTIFICATIONS'),
                   const SizedBox(height: 15),
 
                   _panel(
@@ -563,7 +580,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _label('08 / CONTACT'),
+                        _label('07 / CONTACT'),
 
                         const SizedBox(height: 20),
 
@@ -667,14 +684,19 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
         const SizedBox(height: 12),
 
-        Text(
-          c.name.toUpperCase(),
-          style: TextStyle(
-            fontSize: compact ? 34 : 48,
-            color: white,
-            fontWeight: FontWeight.w900,
-            letterSpacing: -1.5,
-            height: 1.1,
+        ShaderMask(
+          shaderCallback: (bounds) => const LinearGradient(
+            colors: [white, neon],
+          ).createShader(bounds),
+          blendMode: BlendMode.srcIn,
+          child: Text(
+            c.name.toUpperCase(),
+            style: TextStyle(
+              fontSize: compact ? 34 : 48,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -1.5,
+              height: 1.1,
+            ),
           ),
         ),
 
@@ -714,21 +736,25 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   Widget _profile() {
     return Container(
-      width: 170,
-      height: 190,
+      width: 176,
+      height: 196,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: const Color(0xFF171E13),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: neon.withOpacity(.5)),
+        gradient: const LinearGradient(
+          colors: [neon, Color(0xFF00E5A0)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: neon.withOpacity(.10),
-            blurRadius: 30,
+            color: neon.withOpacity(.25),
+            blurRadius: 40,
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(21),
         child: Image.asset(
           'assets/images/profile.jpg',
           width: 170,
@@ -763,11 +789,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   }
 
   /// Hero stats: years of experience, projects built, tax clients.
+  /// Numbers count up once when the page loads.
   Widget _stats(PortfolioController c) {
     final stats = [
-      ('1+', 'Years Experience'),
-      ('${c.projects.length}', 'Projects Built'),
-      ('50+', 'Tax Clients'),
+      (1, '+', 'Years Experience'),
+      (c.projects.length, '', 'Projects Built'),
+      (50, '+', 'Tax Clients'),
     ];
     return Wrap(
       spacing: 36,
@@ -776,17 +803,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              s.$1,
-              style: const TextStyle(
-                color: neon,
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
+            _CountUp(target: s.$1, suffix: s.$2),
             const SizedBox(height: 4),
             Text(
-              s.$2,
+              s.$3,
               style: const TextStyle(
                 color: muted,
                 fontSize: 12,
@@ -846,70 +866,121 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
-  Widget _timeline({
+  /// One entry in the journey timeline: neon dot on the line + card.
+  Widget _timelineEntry({
     required IconData icon,
     required String title,
     required String subtitle,
     required String detail,
   }) {
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        color: panel,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white10),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: neon.withOpacity(.08),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: neon.withOpacity(.25),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 16,
+          height: 16,
+          margin: const EdgeInsets.only(top: 22),
+          decoration: BoxDecoration(
+            color: neon,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: neon.withOpacity(.5),
+                blurRadius: 12,
               ),
-            ),
-            child: Icon(icon, color: neon, size: 24),
+            ],
           ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
+        ),
+        const SizedBox(width: 18),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(
+              color: panel,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: Colors.white10),
+            ),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: neon.withOpacity(.08),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: neon.withOpacity(.25),
+                    ),
                   ),
+                  child: Icon(icon, color: neon, size: 24),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: neon,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  detail,
-                  style: const TextStyle(
-                    color: muted,
-                    fontSize: 13,
-                    height: 1.7,
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          color: white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          color: neon,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        detail,
+                        style: const TextStyle(
+                          color: muted,
+                          fontSize: 13,
+                          height: 1.7,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   static const white = Color(0xFFF2F5F2);
+}
+
+/// Counts a number up from 0 once when first built.
+class _CountUp extends StatelessWidget {
+  const _CountUp({required this.target, required this.suffix});
+
+  final int target;
+  final String suffix;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0, end: target.toDouble()),
+      duration: const Duration(milliseconds: 1200),
+      curve: Curves.easeOut,
+      builder: (context, value, child) {
+        return Text(
+          '${value.toInt()}$suffix',
+          style: const TextStyle(
+            color: Color(0xFFB6FF00),
+            fontSize: 26,
+            fontWeight: FontWeight.w900,
+          ),
+        );
+      },
+    );
+  }
 }
