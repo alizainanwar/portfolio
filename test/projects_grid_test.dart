@@ -5,7 +5,7 @@ import 'package:portfolio/controllers/portfolio_controller.dart';
 import 'package:portfolio/screens/portfolio_screen.dart';
 
 void main() {
-  testWidgets('projects grid renders the 5 cards', (tester) async {
+  testWidgets('projects grid renders the 6 cards', (tester) async {
     Get.put(PortfolioController());
     await tester.pumpWidget(
       const GetMaterialApp(home: PortfolioScreen()),
@@ -20,6 +20,7 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 800));
 
+    expect(find.text('QYVERO AI Assistant'), findsOneWidget);
     expect(find.text('Bakery Business Management App'), findsOneWidget);
     expect(find.text('Hostel Mess Management System'), findsOneWidget);
     expect(find.text('Income Tax Calculator'), findsOneWidget);

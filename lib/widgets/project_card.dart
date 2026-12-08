@@ -29,6 +29,24 @@ class _ProjectCardState extends State<ProjectCard> {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
 
+  // One button per link, same style. Cards with a single link render
+  // exactly as before.
+  static Widget _linkButton(String url) {
+    final isGithub = url.contains('github.com');
+    return OutlinedButton.icon(
+      onPressed: () => _openLink(url),
+      icon: Icon(isGithub ? Icons.code : Icons.open_in_new, size: 16),
+      label: Text(isGithub ? 'View on GitHub' : 'View Live'),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: neon,
+        side: BorderSide(color: neon.withOpacity(.4)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final project = widget.project;
@@ -98,31 +116,16 @@ class _ProjectCardState extends State<ProjectCard> {
               project.description,
               style: const TextStyle(color: muted, fontSize: 14, height: 1.6),
             ),
-            if (project.link != null) ...[
+            if (project.link != null || project.liveLink != null) ...[
               const SizedBox(height: 14),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  onPressed: () => _openLink(project.link!),
-                  icon: Icon(
-                    project.link!.contains('github.com')
-                        ? Icons.code
-                        : Icons.open_in_new,
-                    size: 16,
-                  ),
-                  label: Text(
-                    project.link!.contains('github.com')
-                        ? 'View on GitHub'
-                        : 'View Live',
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: neon,
-                    side: BorderSide(color: neon.withOpacity(.4)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  if (project.link != null) _linkButton(project.link!),
+                  if (project.liveLink != null)
+                    _linkButton(project.liveLink!),
+                ],
               ),
             ],
             const SizedBox(height: 12),

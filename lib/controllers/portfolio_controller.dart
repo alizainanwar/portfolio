@@ -39,6 +39,18 @@ class PortfolioController extends GetxController {
   // Projects
   final List<Project> projects = const [
     Project(
+      title: 'QYVERO AI Assistant',
+      description:
+          'AI chat assistant with Firebase Auth login, per-account chat '
+          'sync, and multiple AI models (Gemini + Groq) with automatic '
+          'fallback when one hits its limit. Image and PDF uploads, '
+          'markdown replies, guest mode, dark/light themes.',
+      techs: ['Flutter', 'Firebase', 'Gemini', 'Groq'],
+      type: 'Personal',
+      link: 'https://github.com/alizainanwar/flutter-ai-chat-assistant',
+      liveLink: 'https://aiassistant-58273.web.app',
+    ),
+    Project(
       title: 'Bakery Business Management App',
       description:
           'Built for a UK-based client: recipes and inventory, staff roles, '

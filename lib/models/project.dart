@@ -6,6 +6,7 @@ class Project {
     required this.techs,
     required this.type,
     this.link,
+    this.liveLink,
   });
 
   final String title;
@@ -13,4 +14,5 @@ class Project {
   final List<String> techs;
   final String type; // e.g. Client, University, Personal
   final String? link;
+  final String? liveLink;
 }
